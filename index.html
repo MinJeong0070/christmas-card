@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>크리스마스 팝업 카드</title>
+<meta name="claude:search" content="A Christmas pop-up card for phones. Tapping the red cover unfolds it in 3D into a paper-cut snowy night scene with a tree, a house, a snowman and gifts, and a handwritten note appears below. The sender types the recipient's name, a message and their own name, and the card link carries them. Also called an e-card, holiday greeting card or digital pop-up card.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Mountains+of+Christmas:wght@700&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<style>
+/* layout: one column, 3D card stage on top, handwritten gift tag below, edit sheet from the bottom */
+:root{--night:#0f2233;--night2:#143a3a;--pine:#1b5e46;--berry:#c22f3a;--paper:#fbf4e6;--gold:#e8b84a;--snow:#eef5f8;--ink:#2b2a33;
+--display:"Mountains of Christmas","Nanum Pen Script",cursive;--hand:"Nanum Pen Script","Gowun Dodum",cursive;--body:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+--w:min(84vw,380px);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(120% 70% at 50% 30%,#1c4a4a 0%,var(--night2) 35%,var(--night) 100%) fixed var(--night);color:var(--snow);font-family:var(--body);overflow-x:hidden}
+main{display:flex;flex-direction:column;align-items:center;gap:18px;padding:28px 16px 40px;position:relative;z-index:1}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<style>
+.snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(var(--dx),105vh,0)}}
+</style>
+
+<main>
+<style>
+.stage{width:100%;height:calc(var(--w) * 1.08);position:relative;perspective:1000px;perspective-origin:50% 40%;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.card,.sway,.back{transform-style:preserve-3d}
+.card{position:absolute;left:50%;top:calc(50% + var(--w) * .23 - var(--w) * .71);width:var(--w);height:calc(var(--w) * .71);transform-origin:50% 100%;
+ transform:translateX(-50%) translateY(calc(var(--w) * -.56)) rotateX(-66deg) rotateY(var(--ry,0deg));transition:transform 1.2s cubic-bezier(.3,.8,.3,1)}
+.open .card{transform:translateX(-50%) rotateX(-20deg) rotateY(var(--ry,0deg))}
+.card.drag{transition:none}
+.sway{position:absolute;inset:0;transform-origin:50% 100%}
+.open .sway{animation:sway 7s ease-in-out 1.4s infinite alternate}
+@keyframes sway{from{transform:rotateY(0)}33%{transform:rotateY(-5deg)}to{transform:rotateY(5deg)}}
+.floor{position:absolute;left:0;top:100%;width:100%;height:calc(var(--w) * .62);transform-origin:50% 0;transform:rotateX(90deg);border-radius:0 0 12px 12px;
+ background:linear-gradient(#c9d9e2,#f4f9fb 14%,var(--snow));box-shadow:0 0 0 1px #d5e2e9 inset}
+.back{position:absolute;inset:0;transform-origin:50% 100%;transform:rotateX(-89deg);transition:transform 1.2s cubic-bezier(.3,.8,.3,1)}
+.open .back{transform:rotateX(0deg)}
+.face{position:absolute;inset:0;border-radius:12px 12px 0 0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face svg,.layer svg{display:block;width:100%;height:auto}
+.outside{transform:rotateX(180deg);border-radius:0 0 12px 12px;background:radial-gradient(120% 90% at 30% 20%,#d94450,var(--berry) 55%,#9d1f2b);
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--w) * .025);color:var(--paper);text-align:center;box-shadow:0 0 0 1px #8a1a25 inset}
+.outside::before{content:"";position:absolute;inset:5%;border:1.5px dashed var(--gold);border-radius:8px;opacity:.8}
+.mc{margin:0;font:700 calc(var(--w) * .115)/1 var(--display);color:var(--gold);text-shadow:0 2px 0 #8a1a25}
+.tag{margin:0;max-width:78%;padding:.1em .7em .15em;background:var(--paper);color:var(--ink);border-radius:6px;font:calc(var(--w) * .1)/1.2 var(--hand);overflow-wrap:anywhere;box-shadow:0 2px 0 #8a1a25}
+.tap{margin:0;font-size:calc(var(--w) * .04);letter-spacing:.08em;opacity:.9}
+.layer{position:absolute;left:0;bottom:0;width:100%;transform-origin:50% 100%;pointer-events:none;opacity:0;transform:translateZ(var(--z)) rotateX(-86deg);
+ transition:transform .5s ease-in,opacity .25s;filter:drop-shadow(0 2px 3px rgba(10,30,45,.35))}
+.open .layer{opacity:1;transform:translateZ(var(--z)) rotateX(0deg);transition:transform 1s cubic-bezier(.2,.9,.3,1.25) var(--d),opacity .3s var(--d)}
+</style>
+<div class="stage" id="stage" role="button" tabindex="0" aria-label="카드 열기 또는 닫기">
+  <div class="card" id="card"><div class="sway">
+    <div class="floor"></div>
+    <div class="back">
+      <div class="face inside">
+        <svg viewBox="0 0 380 270" aria-hidden="true">
+          <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d2038"/><stop offset="1" stop-color="#27506b"/></linearGradient></defs>
+          <rect width="380" height="270" fill="url(#sky)"/>
+          <path d="M0 14 Q48 44 95 18 T190 18 T285 18 T380 14" fill="none" stroke="#f3e6c4" stroke-width="1.2" opacity=".7"/>
+          <g><circle cx="24" cy="27" r="5" fill="#c22f3a"/><circle cx="48" cy="32" r="5" fill="#e8b84a"/><circle cx="72" cy="27" r="5" fill="#3fa37b"/><circle cx="119" cy="27" r="5" fill="#e8b84a"/><circle cx="143" cy="32" r="5" fill="#c22f3a"/><circle cx="167" cy="27" r="5" fill="#3fa37b"/><circle cx="214" cy="27" r="5" fill="#c22f3a"/><circle cx="238" cy="32" r="5" fill="#e8b84a"/><circle cx="262" cy="27" r="5" fill="#3fa37b"/><circle cx="309" cy="27" r="5" fill="#e8b84a"/><circle cx="333" cy="32" r="5" fill="#c22f3a"/><circle cx="357" cy="27" r="5" fill="#3fa37b"/></g>
+          <text x="92" y="92" text-anchor="middle" font-family="Mountains of Christmas, cursive" font-weight="700" font-size="42" fill="#e8b84a">Merry</text>
+          <text x="284" y="92" text-anchor="middle" font-family="Mountains of Christmas, cursive" font-weight="700" font-size="36" fill="#e8b84a">Christmas</text>
+          <g fill="#fff"><circle cx="30" cy="120" r="1.6"/><circle cx="62" cy="150" r="1.2"/><circle cx="140" cy="118" r="1.4"/><circle cx="238" cy="128" r="1.3"/><circle cx="330" cy="118" r="1.7"/><circle cx="356" cy="160" r="1.2"/><circle cx="300" cy="150" r="1.1"/><circle cx="96" cy="136" r="1.1"/><circle cx="18" cy="70" r="1.2"/><circle cx="366" cy="64" r="1.3"/></g>
+        </svg>
+      </div>
+      <div class="face outside">
+        <p class="mc">Merry Christmas</p>
+        <p class="tag">To. <span data-f="to"></span></p>
+        <p class="tap">톡 눌러서 열어 보세요</p>
+      </div>
+    </div>
+    <div class="layer" style="--z:calc(var(--w) * .07);--d:.45s">
+      <svg viewBox="0 0 380 150" aria-hidden="true">
+        <g fill="#7fb0a8"><path d="M40 100 l14-46 14 46z"/><path d="M78 96 l11-36 11 36z"/><path d="M262 92 l15-50 15 50z"/><path d="M304 90 l11-38 11 38z"/><path d="M338 86 l13-44 13 44z"/><path d="M8 104 l10-32 10 32z"/></g>
+        <path d="M0 150V98Q60 66 130 90T260 82T380 72V150Z" fill="#dbe8ee"/>
+      </svg>
+    </div>
+    <div class="layer" style="--z:calc(var(--w) * .2);--d:.6s">
+      <svg viewBox="0 0 380 215" aria-hidden="true">
+        <rect x="180" y="186" width="20" height="29" fill="#7a4b2a"/>
+        <path d="M190 105 98 195H282Z" fill="#164e3a"/><path d="M190 60 120 137H260Z" fill="#1b5e46"/><path d="M190 22 142 87H238Z" fill="#237457"/>
+        <g fill="none" stroke="#e8b84a" stroke-width="2.2" stroke-linecap="round"><path d="M166 62Q190 78 216 60"/><path d="M146 112Q190 134 236 108"/><path d="M126 166Q190 194 256 162"/></g>
+        <g><circle cx="178" cy="50" r="5" fill="#c22f3a"/><circle cx="206" cy="76" r="5" fill="#fbf4e6"/><circle cx="160" cy="100" r="6" fill="#e8b84a"/><circle cx="214" cy="100" r="6" fill="#c22f3a"/><circle cx="184" cy="128" r="5" fill="#fbf4e6"/><circle cx="140" cy="152" r="6" fill="#c22f3a"/><circle cx="190" cy="160" r="6" fill="#e8b84a"/><circle cx="240" cy="150" r="6" fill="#fbf4e6"/><circle cx="222" cy="178" r="5" fill="#c22f3a"/><circle cx="158" cy="182" r="5" fill="#e8b84a"/></g>
+        <path d="M190 4 193.5 13.1 203.3 13.7 195.7 19.9 198.2 29.3 190 24 181.8 29.3 184.3 19.9 176.7 13.7 186.5 13.1Z" fill="#f5cf62" stroke="#e8b84a" stroke-width="1"/>
+        <path d="M150 215Q190 200 230 215Z" fill="#fff"/>
+      </svg>
+    </div>
+    <div class="layer" style="--z:calc(var(--w) * .34);--d:.75s">
+      <svg viewBox="0 0 380 120" aria-hidden="true">
+        <rect x="96" y="28" width="13" height="26" fill="#9d1f2b"/><rect x="94" y="24" width="17" height="6" rx="2" fill="#fff"/>
+        <rect x="38" y="62" width="74" height="58" fill="#f6e7cf"/><path d="M28 66 75 26 122 66Z" fill="#c22f3a"/>
+        <path d="M28 66 75 26 122 66" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+        <rect x="66" y="88" width="18" height="32" rx="2" fill="#7a4b2a"/><circle cx="80" cy="105" r="1.5" fill="#e8b84a"/>
+        <rect x="45" y="76" width="15" height="15" fill="#f7c948"/><rect x="90" y="76" width="15" height="15" fill="#f7c948"/>
+        <circle cx="300" cy="96" r="24" fill="#fff"/><circle cx="300" cy="62" r="17" fill="#fff"/><circle cx="300" cy="37" r="12" fill="#fff"/>
+        <rect x="290" y="12" width="20" height="14" rx="2" fill="#2b2a33"/><rect x="284" y="25" width="32" height="4" rx="2" fill="#2b2a33"/>
+        <circle cx="296" cy="35" r="1.6" fill="#2b2a33"/><circle cx="304" cy="35" r="1.6" fill="#2b2a33"/><path d="M300 39 311 42 300 43Z" fill="#f08a2b"/>
+        <path d="M287 47h26v6h-26z M306 53h7v16h-7z" fill="#c22f3a"/>
+        <circle cx="300" cy="62" r="1.8" fill="#2b2a33"/><circle cx="300" cy="72" r="1.8" fill="#2b2a33"/>
+        <path d="M0 120V110Q50 100 100 112T200 110T300 114T380 106V120Z" fill="#fff"/>
+      </svg>
+    </div>
+    <div class="layer" style="--z:calc(var(--w) * .48);--d:.9s">
+      <svg viewBox="0 0 380 70" aria-hidden="true">
+        <rect x="120" y="30" width="44" height="40" fill="#c22f3a"/><rect x="139" y="30" width="6" height="40" fill="#e8b84a"/><circle cx="136" cy="27" r="6" fill="#e8b84a"/><circle cx="148" cy="27" r="6" fill="#e8b84a"/>
+        <rect x="168" y="44" width="30" height="26" fill="#237457"/><rect x="180" y="44" width="5" height="26" fill="#fbf4e6"/><rect x="168" y="54" width="30" height="5" fill="#fbf4e6"/>
+        <rect x="226" y="60" width="6" height="10" fill="#7a4b2a"/><path d="M229 10 208 62H250Z" fill="#1b5e46"/><path d="M229 10 221 30Q229 36 237 30Z" fill="#fff"/>
+        <rect x="258" y="62" width="4" height="8" fill="#7a4b2a"/><path d="M260 30 246 64H274Z" fill="#237457"/>
+        <path d="M0 70V62Q40 54 90 64T190 62T290 66T380 58V70Z" fill="#fff"/>
+      </svg>
+    </div>
+  </div></div>
+</div>
+
+<style>
+.hint{margin:0;font-size:14px;letter-spacing:.04em;color:#c9dbe2;text-align:center;transition:opacity .4s}
+.open .hint{opacity:0}
+.note{position:relative;width:min(100%,400px);padding:26px 24px 20px;background:var(--paper);color:var(--ink);border-radius:4px 14px 4px 14px;transform:rotate(-1.2deg) translateY(14px);opacity:0;
+ transition:opacity .6s 1.2s,transform .6s 1.2s;box-shadow:0 10px 30px rgba(0,0,0,.35);font:28px/1.25 var(--hand);overflow-wrap:anywhere}
+.open .note{opacity:1;transform:rotate(-1.2deg)}
+.note::before{content:"";position:absolute;top:10px;left:14px;width:10px;height:10px;border-radius:50%;background:var(--night2);box-shadow:0 0 0 2px var(--gold)}
+.note p{margin:0}
+.note .to{color:var(--berry);margin-left:18px}
+.note .msg{margin:8px 0 10px;white-space:pre-wrap}
+.note .from{text-align:right;color:var(--pine)}
+.edit{padding:11px 20px;border-radius:999px;border:1.5px solid rgba(232,184,74,.7);background:transparent;color:var(--gold);font-size:15px}
+.edit:hover{background:rgba(232,184,74,.12)}
+</style>
+<p class="hint">카드를 톡 누르면 열려요. 옆으로 밀면 돌려볼 수 있어요.</p>
+<section class="note" aria-live="polite">
+  <p class="to">To. <span data-f="to"></span></p>
+  <p class="msg" data-f="msg"></p>
+  <p class="from" id="fromRow">From. <span data-f="from"></span></p>
+</section>
+<button class="edit" id="editBtn" type="button" hidden>받는 사람과 메시지 바꾸기</button>
+</main>
+
+<style>
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:5;max-height:92%;overflow:auto;padding:18px 18px 22px;background:#14303a;border-top:1px solid rgba(232,184,74,.45);border-radius:18px 18px 0 0;
+ box-shadow:0 -12px 40px rgba(0,0,0,.5);transform:translateY(105%);visibility:hidden;transition:transform .35s ease,visibility 0s .35s}
+.sheet.on{transform:none;visibility:visible;transition:transform .35s ease}
+.sheet form{max-width:440px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.sheet h2{margin:0;font-size:17px;font-weight:400;color:var(--gold)}
+.sheet label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:#c9dbe2}
+.sheet input,.sheet textarea{font:16px/1.4 var(--body);padding:10px 12px;border-radius:10px;border:1px solid #3a5a66;background:#0f2530;color:var(--snow);width:100%;resize:none}
+.sheet .row{display:flex;gap:10px}
+.sheet .row button{flex:1;padding:12px;border-radius:12px;border:0;font-size:15px}
+.apply{background:var(--gold);color:#2b2208}.cancel{background:#27475280;color:var(--snow)}
+.sheet small{color:#a9c0c9;font-size:12.5px;line-height:1.5}
+.toast{position:fixed;left:50%;bottom:22px;z-index:6;transform:translate(-50%,20px);width:max-content;max-width:calc(100% - 32px);padding:11px 16px;border-radius:12px;background:var(--paper);color:var(--ink);font-size:14px;line-height:1.45;
+ opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <form id="form" autocomplete="off">
+    <h2 id="sheetTitle">카드 꾸미기</h2>
+    <label for="fTo">받는 사람<input id="fTo" maxlength="20" placeholder="예: 지수"></label>
+    <label for="fMsg">메시지 (100자까지)<textarea id="fMsg" rows="4" maxlength="100"></textarea></label>
+    <label for="fFrom">보내는 사람 (비워도 돼요)<input id="fFrom" maxlength="20" placeholder="예: 민정"></label>
+    <div class="row"><button class="cancel" type="button" id="cancelBtn">취소</button><button class="apply" type="submit">이 내용으로 카드 만들기</button></div>
+    <small>카드를 만든 뒤 이 페이지의 공유 메뉴에서 링크를 복사해 보내면, 받는 사람에게 같은 내용으로 열립니다.</small>
+  </form>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const DEF={to:'StellaDev🌟',msg:'12월 한 달 함께해 주셔서 감사드립니다.\n모두 고생 많으셨습니다.☺️\n따뜻하고 행복한 연말 보내세요.\n메리 크리스마스!!🎄🎅🎁',from:'MinJeong:)'};
+let state={...DEF,open:false};
+const $=id=>document.getElementById(id);
+const SEP='\u0001';
+
+// 글자 → 링크에 실을 수 있는 영문 소문자·숫자 (UTF-16 한 단위당 3글자, 한글 우선 배치)
+function enc(s){let o='';for(let i=0;i<s.length;i++){const v=(s.charCodeAt(i)-0xAC00+65536)%65536;o+=v>=46655?'zzz'+v.toString(36).padStart(4,'0'):v.toString(36).padStart(3,'0')}return o}
+function dec(h){let o='';for(let i=0;i<h.length;){let v;if(h.substr(i,3)==='zzz'){v=parseInt(h.substr(i+3,4),36);i+=7}else{v=parseInt(h.substr(i,3),36);i+=3}if(!(v>=0&&v<65536))throw 0;o+=String.fromCharCode((v+0xAC00)%65536)}return o}
+function readHash(){const h=location.hash.slice(1);if(!h.startsWith('card-'))return false;try{const [to='',msg='',from='']=dec(h.slice(5)).split(SEP);Object.assign(state,{to:to.slice(0,20),msg:msg.slice(0,100),from:from.slice(0,20)});return true}catch(e){return false}}
+function writeHash(){try{location.hash='card-'+enc([state.to,state.msg,state.from].join(SEP))}catch(e){}}
+
+function render(){
+  const v={to:state.to.trim()||DEF.to,msg:state.msg.trim()||DEF.msg,from:state.from.trim()};
+  document.querySelectorAll('[data-f]').forEach(e=>e.textContent=v[e.dataset.f]);
+  $('fromRow').hidden=!v.from;
+  document.body.classList.toggle('open',state.open);
+}
+function toggle(){state.open=!state.open;render()}
+
+const stage=$('stage'),card=$('card');let ry=0,drag=null,dragged=false;
+stage.addEventListener('pointerdown',e=>{drag={x:e.clientX,ry};dragged=false});
+addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>6){dragged=true;card.classList.add('drag')}
+  if(dragged){ry=Math.max(-32,Math.min(32,drag.ry+dx*.35));card.style.setProperty('--ry',ry+'deg')}});
+const endDrag=()=>{drag=null;card.classList.remove('drag')};
+addEventListener('pointerup',endDrag);addEventListener('pointercancel',endDrag);
+stage.addEventListener('click',()=>{if(dragged){dragged=false;return}toggle()});
+stage.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}});
+
+const sheet=$('sheet');let before=null,toastT;
+function openSheet(){before={to:state.to,msg:state.msg,from:state.from};$('fTo').value=state.to===DEF.to?'':state.to;$('fMsg').value=state.msg;$('fFrom').value=state.from;sheet.classList.add('on');$('fTo').focus()}
+function closeSheet(){sheet.classList.remove('on');$('editBtn').focus()}
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),5200)}
+$('editBtn').addEventListener('click',openSheet);
+$('cancelBtn').addEventListener('click',()=>{Object.assign(state,before);render();closeSheet()});
+$('form').addEventListener('input',()=>{state.to=$('fTo').value;state.msg=$('fMsg').value;state.from=$('fFrom').value;render()});
+$('form').addEventListener('submit',e=>{e.preventDefault();state.to=$('fTo').value.trim()||DEF.to;state.msg=$('fMsg').value.trim()||DEF.msg;state.from=$('fFrom').value.trim();
+  state.open=false;render();writeHash();closeSheet();toast('카드가 준비됐어요. 공유 메뉴에서 링크를 복사해 보내세요.')});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('on'))$('cancelBtn').click()});
+addEventListener('hashchange',()=>{if(readHash())render()});
+
+const snow=$('snow');for(let i=0;i<34;i++){const f=document.createElement('i'),s=2+Math.random()*4;
+  f.style.cssText=`left:${Math.random()*100}%;width:${s}px;height:${s}px;opacity:${.35+Math.random()*.55};--dx:${(Math.random()*80-40).toFixed(0)}px;animation-duration:${7+Math.random()*9}s;animation-delay:${-Math.random()*16}s`;snow.appendChild(f)}
+
+function start(d){readHash();if(d&&typeof d.to==='string')Object.assign(state,{to:d.to,msg:String(d.msg??DEF.msg),from:String(d.from??''),open:!!d.open});render()}
+window.claude?.hot?.snapshot?.(()=>({to:state.to,msg:state.msg,from:state.from,open:state.open}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>
